@@ -37,6 +37,16 @@ const easing = 0.08;
 // 1. Asynchronously Preload All JPEG Frames
 function preloadImages() {
     const totalDash = 251.2; // 2 * PI * R
+    let appStarted = false;
+
+    // Safety fallback: always start the app within 15 seconds no matter what
+    const safetyTimeout = setTimeout(() => {
+        if (!appStarted) {
+            console.warn('Safety timeout triggered — starting app with partial frames.');
+            appStarted = true;
+            initApp();
+        }
+    }, 15000);
     
     for (let i = 1; i <= totalFrames; i++) {
         const img = new Image();
@@ -52,14 +62,18 @@ function preloadImages() {
             const offset = totalDash - (pct / 100) * totalDash;
             loaderProgress.style.strokeDashoffset = offset;
             
-            if (loadedCount === totalFrames) {
+            if (loadedCount === totalFrames && !appStarted) {
+                appStarted = true;
+                clearTimeout(safetyTimeout);
                 setTimeout(initApp, 500); // Small buffer for visual transition
             }
         };
         img.onerror = () => {
             console.error(`Failed to load frame ${i}`);
             loadedCount++; // Count anyway to avoid getting stuck
-            if (loadedCount === totalFrames) {
+            if (loadedCount === totalFrames && !appStarted) {
+                appStarted = true;
+                clearTimeout(safetyTimeout);
                 setTimeout(initApp, 500);
             }
         };
