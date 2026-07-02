@@ -1,0 +1,18 @@
+# Local dev server script (not needed for deployment)
+server.ps1
+
+# Temporary extraction folder
+temp-clinic-extract/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.code-workspace
+
+# Node modules (if any added later)
+node_modules/
